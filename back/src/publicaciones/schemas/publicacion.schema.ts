@@ -27,6 +27,15 @@ export class Publicacion {
   @Prop({ default: 0 })
   cantidadComentarios: number;
 
+  @Prop({ type: [{ type: Types.ObjectId, ref: Usuario.name }], default: [] })
+  guardadaPor: Types.ObjectId[];
+
+  @Prop({ default: 0 })
+  cantidadGuardados: number;
+
+  @Prop({ default: 0 })
+  cantidadCompartidos: number;
+
   @Prop({ default: true })
   activa: boolean;
 }

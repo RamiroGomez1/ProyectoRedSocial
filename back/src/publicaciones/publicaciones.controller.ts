@@ -4,6 +4,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Post,
   Query,
@@ -19,6 +21,8 @@ import { ParseMongoIdPipe } from '../common/pipes/parse-mongo-id.pipe';
 import { PublicacionesService } from './publicaciones.service';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto';
+import { CompartirPublicacionDto } from './dto/compartir-publicacion.dto';
+import { PaginacionDto } from './dto/paginacion.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('publicaciones')
@@ -53,6 +57,22 @@ export class PublicacionesController {
     return this.publicacionesService.listar(query, usuario.sub);
   }
 
+  @Get('guardadas')
+  listarGuardadas(
+    @Query() query: PaginacionDto,
+    @UsuarioActual() usuario: PayloadToken,
+  ) {
+    return this.publicacionesService.listarGuardadas(query, usuario.sub);
+  }
+
+  @Get('compartidas')
+  listarCompartidas(
+    @Query() query: PaginacionDto,
+    @UsuarioActual() usuario: PayloadToken,
+  ) {
+    return this.publicacionesService.listarCompartidasConmigo(query, usuario.sub);
+  }
+
   @Get(':id')
   obtener(
     @Param('id', ParseMongoIdPipe) id: string,
@@ -83,5 +103,31 @@ export class PublicacionesController {
     @UsuarioActual() usuario: PayloadToken,
   ) {
     return this.publicacionesService.quitarMeGusta(id, usuario.sub);
+  }
+
+  @Post(':id/guardar')
+  guardar(
+    @Param('id', ParseMongoIdPipe) id: string,
+    @UsuarioActual() usuario: PayloadToken,
+  ) {
+    return this.publicacionesService.guardar(id, usuario.sub);
+  }
+
+  @Post(':id/quitar-guardado')
+  @HttpCode(HttpStatus.OK)
+  quitarGuardado(
+    @Param('id', ParseMongoIdPipe) id: string,
+    @UsuarioActual() usuario: PayloadToken,
+  ) {
+    return this.publicacionesService.quitarGuardado(id, usuario.sub);
+  }
+
+  @Post(':id/compartir')
+  compartir(
+    @Param('id', ParseMongoIdPipe) id: string,
+    @Body() dto: CompartirPublicacionDto,
+    @UsuarioActual() usuario: PayloadToken,
+  ) {
+    return this.publicacionesService.compartir(id, dto, usuario.sub);
   }
 }

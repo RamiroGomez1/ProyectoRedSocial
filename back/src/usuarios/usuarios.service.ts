@@ -132,6 +132,14 @@ export class UsuariosService {
     return this.usuarioModel.find().sort({ createdAt: -1 });
   }
 
+  async listarParaCompartir(usuarioActualId: string) {
+    return this.usuarioModel
+      .find({ activo: true, _id: { $ne: new Types.ObjectId(usuarioActualId) } })
+      .select('nombre apellido nombreUsuario imagenPerfil')
+      .sort({ nombreUsuario: 1 })
+      .lean();
+  }
+
   async crearComoAdmin(
     dto: CrearUsuarioDto,
     imagen?: Express.Multer.File,

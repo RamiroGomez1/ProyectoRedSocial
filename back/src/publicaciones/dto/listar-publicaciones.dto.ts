@@ -1,10 +1,19 @@
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsMongoId, IsOptional, Max, Min } from 'class-validator';
 
+export type OrdenPublicaciones =
+  | 'fecha'
+  | 'meGusta'
+  | 'guardados'
+  | 'compartidos';
+
 export class ListarPublicacionesDto {
   @IsOptional()
-  @IsIn(['fecha', 'meGusta'], { message: 'El orden debe ser "fecha" o "meGusta"' })
-  orden: 'fecha' | 'meGusta' = 'fecha';
+  @IsIn(['fecha', 'meGusta', 'guardados', 'compartidos'], {
+    message:
+      'El orden debe ser "fecha", "meGusta", "guardados" o "compartidos"',
+  })
+  orden: OrdenPublicaciones = 'fecha';
 
   @IsOptional()
   @IsMongoId({ message: 'El usuario no es un id válido' })

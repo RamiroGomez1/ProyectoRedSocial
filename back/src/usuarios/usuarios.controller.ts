@@ -67,6 +67,12 @@ export class UsuariosController {
     };
   }
 
+  @Get('para-compartir')
+  async paraCompartir(@UsuarioActual() usuario: PayloadToken) {
+    const usuarios = await this.usuariosService.listarParaCompartir(usuario.sub);
+    return { usuarios, total: usuarios.length };
+  }
+
   @Get(':id/perfil')
   async perfilDeUsuario(
     @Param('id', ParseMongoIdPipe) id: string,
