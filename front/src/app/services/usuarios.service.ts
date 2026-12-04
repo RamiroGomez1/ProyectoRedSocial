@@ -2,10 +2,15 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { RespuestaPerfilPublico, Usuario } from '../models/usuario';
+import { RespuestaPerfilPublico, ResumenUsuario, Usuario } from '../models/usuario';
 
 export interface RespuestaUsuarios {
   usuarios: Usuario[];
+  total: number;
+}
+
+export interface RespuestaResumenUsuarios {
+  usuarios: ResumenUsuario[];
   total: number;
 }
 
@@ -21,6 +26,10 @@ export class UsuariosService {
 
   perfil(id: string): Observable<RespuestaPerfilPublico> {
     return this.http.get<RespuestaPerfilPublico>(`${this.url}/${id}/perfil`);
+  }
+
+  paraCompartir(): Observable<RespuestaResumenUsuarios> {
+    return this.http.get<RespuestaResumenUsuarios>(`${this.url}/para-compartir`);
   }
 
   listar(): Observable<RespuestaUsuarios> {

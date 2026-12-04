@@ -1,0 +1,68 @@
+<div class="contenedor">
+  <div class="encabezado">
+    <div>
+      <h1 class="titulo-degradado">Guardados</h1>
+      <span class="ayuda">
+        {{ total() }} {{ total() === 1 ? 'publicación guardada' : 'publicaciones guardadas' }}
+      </span>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="estado estado-pagina">
+      <div class="spinner"></div>
+      Cargando tus guardados...
+    </div>
+  } @else if (errorCarga(); as error) {
+    <div class="card estado estado-pagina">
+      <p>{{ error }}</p>
+      <button class="btn btn-secundario" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!publicaciones().length) {
+    <div class="card estado estado-pagina">
+      <p>Todavía no guardaste ninguna publicación.</p>
+      <a routerLink="/publicaciones" class="btn btn-primario">Ver publicaciones</a>
+    </div>
+  } @else {
+    <div class="lista">
+      @for (post of publicaciones(); track post._id) {
+        <app-post-card
+          [publicacion]="post"
+          [puedeEliminar]="puedeEliminar(post)"
+          [procesando]="meGustaEnProceso().has(post._id)"
+          [procesandoGuardado]="guardadoEnProceso().has(post._id)"
+          [mostrarGuardar]="true"
+          [mostrarCompartir]="true"
+          (meGusta)="alternarMeGusta($event)"
+          (guardar)="quitarDeGuardados($event)"
+          (compartir)="abrirCompartir($event)"
+          (eliminar)="eliminar($event)"
+        />
+      }
+    </div>
+
+    @if (quedan()) {
+      <button
+        class="btn btn-secundario btn-bloque cargar-mas"
+        [disabled]="cargandoMas()"
+        (click)="cargarMas()"
+      >
+        @if (cargandoMas()) {
+          <span class="spinner"></span> Cargando...
+        } @else {
+          Cargar más
+        }
+      </button>
+    } @else {
+      <p class="fin">No tenés más publicaciones guardadas.</p>
+    }
+  }
+
+  @if (compartiendo(); as post) {
+    <app-compartir-modal
+      [publicacion]="post"
+      (compartida)="sumarCompartido()"
+      (cerrar)="compartiendo.set(null)"
+    />
+  }
+</div>

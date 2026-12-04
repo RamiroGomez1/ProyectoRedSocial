@@ -5,6 +5,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Avatar } from '../../components/avatar/avatar';
+import { CompartirModal } from '../../components/compartir-modal/compartir-modal';
 import { AuthService, mensajeDeError } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
 import { PublicacionesService } from '../../services/publicaciones.service';
@@ -12,7 +13,7 @@ import { Comentario, Publicacion } from '../../models/publicacion';
 
 @Component({
   selector: 'app-detalle-publicacion',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, Avatar],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, Avatar, CompartirModal],
   templateUrl: './detalle-publicacion.html',
   styleUrl: './detalle-publicacion.css',
 })
@@ -36,6 +37,8 @@ export class DetallePublicacion implements OnInit {
   protected comentando = signal(false);
   protected guardandoEdicion = signal(false);
   protected meGustaEnProceso = signal(false);
+  protected guardadoEnProceso = signal(false);
+  protected compartiendo = signal(false);
   protected editandoId = signal<string | null>(null);
 
   protected quedanComentarios = computed(
@@ -180,6 +183,30 @@ export class DetallePublicacion implements OnInit {
         this.modal.error('No se pudo actualizar el me gusta', mensajeDeError(err));
       },
     });
+  }
+
+  alternarGuardado() {
+    const post = this.publicacion();
+    if (!post || this.guardadoEnProceso()) return;
+
+    this.guardadoEnProceso.set(true);
+
+    this.publicacionesService.alternarGuardado(post).subscribe({
+      next: (res) => {
+        this.publicacion.update((p) => (p ? { ...p, ...res } : p));
+        this.guardadoEnProceso.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.guardadoEnProceso.set(false);
+        this.modal.error('No se pudo actualizar el guardado', mensajeDeError(err));
+      },
+    });
+  }
+
+  sumarCompartido() {
+    this.publicacion.update((p) =>
+      p ? { ...p, cantidadCompartidos: p.cantidadCompartidos + 1 } : p,
+    );
   }
 
   eliminar() {

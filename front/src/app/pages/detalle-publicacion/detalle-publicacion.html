@@ -52,8 +52,28 @@
           {{ post.leDiMeGusta ? '♥' : '♡' }} {{ post.cantidadMeGusta }} me gusta
         </button>
         <span class="accion">💬 {{ post.cantidadComentarios }} comentarios</span>
+        <button
+          class="accion guardar"
+          [class.guardada]="post.laGuarde"
+          [disabled]="guardadoEnProceso()"
+          [attr.aria-pressed]="post.laGuarde"
+          (click)="alternarGuardado()"
+        >
+          🔖 {{ post.laGuarde ? 'Guardada' : 'Guardar' }} · {{ post.cantidadGuardados }}
+        </button>
+        <button class="accion compartir" (click)="compartiendo.set(true)">
+          ↗ Compartir · {{ post.cantidadCompartidos }}
+        </button>
       </footer>
     </article>
+
+    @if (compartiendo()) {
+      <app-compartir-modal
+        [publicacion]="post"
+        (compartida)="sumarCompartido()"
+        (cerrar)="compartiendo.set(false)"
+      />
+    }
 
     <section class="card comentar">
       <h2>Dejá tu comentario</h2>

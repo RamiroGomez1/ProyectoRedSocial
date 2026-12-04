@@ -242,3 +242,17 @@ button.accion:disabled {
 .cargar-mas {
   margin-top: 16px;
 }
+
+.principal footer {
+  flex-wrap: wrap;
+}
+
+button.accion.guardar:hover:not(:disabled),
+button.accion.compartir:hover:not(:disabled) {
+  background: var(--primario-suave);
+  color: var(--primario);
+}
+
+.accion.guardada {
+  color: var(--primario);
+}

@@ -7,6 +7,8 @@ import {
   OrdenPublicaciones,
   Publicacion,
   RespuestaComentarios,
+  RespuestaCompartidas,
+  RespuestaGuardado,
   RespuestaMeGusta,
   RespuestaPublicaciones,
 } from '../models/publicacion';
@@ -49,6 +51,36 @@ export class PublicacionesService {
 
   quitarMeGusta(id: string): Observable<RespuestaMeGusta> {
     return this.http.delete<RespuestaMeGusta>(`${this.url}/${id}/me-gusta`);
+  }
+
+  guardar(id: string): Observable<RespuestaGuardado> {
+    return this.http.post<RespuestaGuardado>(`${this.url}/${id}/guardar`, {});
+  }
+
+  quitarGuardado(id: string): Observable<RespuestaGuardado> {
+    return this.http.post<RespuestaGuardado>(`${this.url}/${id}/quitar-guardado`, {});
+  }
+
+  alternarGuardado(publicacion: Publicacion): Observable<RespuestaGuardado> {
+    return publicacion.laGuarde
+      ? this.quitarGuardado(publicacion._id)
+      : this.guardar(publicacion._id);
+  }
+
+  listarGuardadas(offset = 0, limit = 5): Observable<RespuestaPublicaciones> {
+    const params = new HttpParams().set('offset', offset).set('limit', limit);
+    return this.http.get<RespuestaPublicaciones>(`${this.url}/guardadas`, { params });
+  }
+
+  compartir(id: string, usuario: string): Observable<{ mensaje: string }> {
+    return this.http.post<{ mensaje: string }>(`${this.url}/${id}/compartir`, {
+      usuario,
+    });
+  }
+
+  listarCompartidas(offset = 0, limit = 5): Observable<RespuestaCompartidas> {
+    const params = new HttpParams().set('offset', offset).set('limit', limit);
+    return this.http.get<RespuestaCompartidas>(`${this.url}/compartidas`, { params });
   }
 
   listarComentarios(id: string, offset = 0, limit = 5): Observable<RespuestaComentarios> {

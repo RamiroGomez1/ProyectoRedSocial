@@ -1,0 +1,33 @@
+.encabezado {
+  margin-bottom: 18px;
+}
+
+.encabezado h1 {
+  font-size: 2rem;
+  margin-bottom: 4px;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.estado-pagina .btn {
+  margin-top: 12px;
+}
+
+.estado-pagina .btn:hover {
+  text-decoration: none;
+}
+
+.cargar-mas {
+  margin-top: 16px;
+}
+
+.fin {
+  text-align: center;
+  margin-top: 22px;
+  color: var(--texto-suave);
+  font-size: 0.88rem;
+}

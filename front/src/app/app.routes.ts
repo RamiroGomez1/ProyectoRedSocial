@@ -3,6 +3,8 @@ import { Login } from './pages/login/login';
 import { Registro } from './pages/registro/registro';
 import { Publicaciones } from './pages/publicaciones/publicaciones';
 import { DetallePublicacion } from './pages/detalle-publicacion/detalle-publicacion';
+import { Guardados } from './pages/guardados/guardados';
+import { Compartidos } from './pages/compartidos/compartidos';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
 import { Perfil } from './pages/perfil/perfil';
 import { EditarPerfil } from './pages/editar-perfil/editar-perfil';
@@ -30,6 +32,18 @@ export const routes: Routes = [
     component: Publicaciones,
     canActivate: [authGuard],
     title: 'Publicaciones · Red Social',
+  },
+  {
+    path: 'guardados',
+    component: Guardados,
+    canActivate: [authGuard],
+    title: 'Guardados · Red Social',
+  },
+  {
+    path: 'compartidos',
+    component: Compartidos,
+    canActivate: [authGuard],
+    title: 'Compartidas conmigo · Red Social',
   },
   {
     path: 'publicaciones/:id',

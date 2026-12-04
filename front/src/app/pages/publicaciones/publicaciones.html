@@ -25,6 +25,8 @@
           <select class="input" [value]="orden()" (change)="cambiarOrden($event)">
             <option value="fecha">Más recientes</option>
             <option value="meGusta">Más me gusta</option>
+            <option value="guardados">Más guardadas</option>
+            <option value="compartidos">Más compartidas</option>
           </select>
         </label>
       </div>
@@ -78,7 +80,12 @@
               [publicacion]="post"
               [puedeEliminar]="puedeEliminar(post)"
               [procesando]="enProceso().has(post._id)"
+              [procesandoGuardado]="guardadoEnProceso().has(post._id)"
+              [mostrarGuardar]="true"
+              [mostrarCompartir]="true"
               (meGusta)="alternarMeGusta($event)"
+              (guardar)="alternarGuardado($event)"
+              (compartir)="abrirCompartir($event)"
               (eliminar)="eliminar($event)"
             />
           }
@@ -101,6 +108,14 @@
         }
       }
     </section>
+
+    @if (compartiendo(); as post) {
+      <app-compartir-modal
+        [publicacion]="post"
+        (compartida)="sumarCompartido()"
+        (cerrar)="compartiendo.set(null)"
+      />
+    }
 
     @if (auth.usuario(); as u) {
       <aside class="card lateral">

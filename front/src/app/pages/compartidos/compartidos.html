@@ -1,0 +1,88 @@
+<div class="contenedor">
+  <div class="encabezado">
+    <div>
+      <h1 class="titulo-degradado">Compartidas conmigo</h1>
+      <span class="ayuda">
+        {{ total() }} {{ total() === 1 ? 'publicación compartida' : 'publicaciones compartidas' }}
+      </span>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="estado estado-pagina">
+      <div class="spinner"></div>
+      Cargando publicaciones compartidas...
+    </div>
+  } @else if (errorCarga(); as error) {
+    <div class="card estado estado-pagina">
+      <p>{{ error }}</p>
+      <button class="btn btn-secundario" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!compartidas().length) {
+    <div class="card estado estado-pagina">
+      <p>Todavía nadie compartió una publicación con vos.</p>
+      <a routerLink="/publicaciones" class="btn btn-primario">Ver publicaciones</a>
+    </div>
+  } @else {
+    <div class="lista">
+      @for (item of compartidas(); track item.publicacion._id + item.compartidaPor._id) {
+        <div class="compartida">
+          <div class="quien">
+            <a class="foto" [routerLink]="['/perfil', item.compartidaPor._id]">
+              <app-avatar
+                [url]="item.compartidaPor.imagenPerfil"
+                [nombre]="item.compartidaPor.nombre"
+                [apellido]="item.compartidaPor.apellido"
+                [tamanio]="28"
+              />
+            </a>
+            <span>
+              Te la compartió
+              <a [routerLink]="['/perfil', item.compartidaPor._id]">
+                {{ '@' + item.compartidaPor.nombreUsuario }}
+              </a>
+              · {{ item.fechaCompartida | tiempoRelativo }}
+            </span>
+          </div>
+
+          <app-post-card
+            [publicacion]="item.publicacion"
+            [puedeEliminar]="puedeEliminar(item.publicacion)"
+            [procesando]="meGustaEnProceso().has(item.publicacion._id)"
+            [procesandoGuardado]="guardadoEnProceso().has(item.publicacion._id)"
+            [mostrarGuardar]="true"
+            [mostrarCompartir]="true"
+            (meGusta)="alternarMeGusta($event)"
+            (guardar)="alternarGuardado($event)"
+            (compartir)="abrirCompartir($event)"
+            (eliminar)="eliminar($event)"
+          />
+        </div>
+      }
+    </div>
+
+    @if (quedan()) {
+      <button
+        class="btn btn-secundario btn-bloque cargar-mas"
+        [disabled]="cargandoMas()"
+        (click)="cargarMas()"
+      >
+        @if (cargandoMas()) {
+          <span class="spinner"></span> Cargando...
+        } @else {
+          Cargar más
+        }
+      </button>
+    } @else {
+      <p class="fin">No hay más publicaciones compartidas con vos.</p>
+    }
+  }
+
+  @if (compartiendo(); as post) {
+    <app-compartir-modal
+      [publicacion]="post"
+      (compartida)="sumarCompartido()"
+      (cerrar)="compartiendo.set(null)"
+    />
+  }
+</div>

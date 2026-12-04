@@ -47,6 +47,29 @@
     <a class="accion" [routerLink]="['/publicaciones', post._id]">
       💬 {{ post.cantidadComentarios | pluralizar: 'comentario' }}
     </a>
+
+    @if (mostrarGuardar()) {
+      <button
+        class="accion guardar"
+        [class.guardada]="post.laGuarde"
+        [disabled]="procesandoGuardado()"
+        [attr.aria-pressed]="post.laGuarde"
+        [title]="post.laGuarde ? 'Quitar de guardados' : 'Guardar publicación'"
+        (click)="guardar.emit(post)"
+      >
+        🔖 {{ post.laGuarde ? 'Guardada' : 'Guardar' }}
+      </button>
+    }
+
+    @if (mostrarCompartir()) {
+      <button
+        class="accion compartir"
+        title="Compartir con otro usuario"
+        (click)="compartir.emit(post)"
+      >
+        ↗ Compartir
+      </button>
+    }
   </footer>
 
   @if (comentarios(); as lista) {

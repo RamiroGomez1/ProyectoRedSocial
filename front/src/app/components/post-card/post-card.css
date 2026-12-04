@@ -98,6 +98,7 @@ h3 a:hover {
 
 footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   border-top: 1px solid var(--borde);
   padding-top: 10px;
@@ -177,4 +178,14 @@ button.accion:disabled {
   border-top: 1px solid var(--borde);
   color: var(--texto-suave);
   font-size: 0.9rem;
+}
+
+button.accion.guardar:hover:not(:disabled),
+button.accion.compartir:hover:not(:disabled) {
+  background: var(--primario-suave);
+  color: var(--primario);
+}
+
+.accion.guardada {
+  color: var(--primario);
 }

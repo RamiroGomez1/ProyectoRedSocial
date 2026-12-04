@@ -1,0 +1,81 @@
+<div class="fondo" (click)="cerrar.emit()">
+  <div
+    class="ventana card"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Compartir publicación"
+    (click)="$event.stopPropagation()"
+  >
+    <h2>Compartir publicación</h2>
+    <p class="bajada">Elegí con quién querés compartir "{{ publicacion().titulo }}".</p>
+
+    @if (cargando()) {
+      <div class="estado">
+        <div class="spinner"></div>
+        Cargando usuarios...
+      </div>
+    } @else {
+      <input
+        class="input"
+        type="search"
+        placeholder="Buscar por nombre o usuario..."
+        [value]="busqueda()"
+        (input)="filtrar($event)"
+      />
+
+      @if (!filtrados().length) {
+        <p class="vacio">No encontramos usuarios con ese nombre.</p>
+      } @else {
+        <ul class="usuarios">
+          @for (usuario of filtrados(); track usuario._id) {
+            <li>
+              <button
+                type="button"
+                class="opcion"
+                [class.elegida]="elegido() === usuario._id"
+                [attr.aria-pressed]="elegido() === usuario._id"
+                (click)="elegir(usuario._id)"
+              >
+                <app-avatar
+                  [url]="usuario.imagenPerfil"
+                  [nombre]="usuario.nombre"
+                  [apellido]="usuario.apellido"
+                  [tamanio]="36"
+                />
+                <span class="datos">
+                  <strong>{{ usuario.nombre }} {{ usuario.apellido }}</strong>
+                  <span class="meta">{{ '@' + usuario.nombreUsuario }}</span>
+                </span>
+                @if (elegido() === usuario._id) {
+                  <span class="tilde">✓</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+
+    @if (error(); as mensaje) {
+      <span class="error-campo">{{ mensaje }}</span>
+    }
+
+    <div class="botones">
+      <button type="button" class="btn btn-secundario" (click)="cerrar.emit()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-primario"
+        [disabled]="!elegido() || enviando()"
+        (click)="enviar()"
+      >
+        @if (enviando()) {
+          <span class="spinner"></span> Compartiendo...
+        } @else {
+          Compartir
+        }
+      </button>
+    </div>
+  </div>
+</div>

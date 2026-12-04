@@ -14,7 +14,10 @@ export interface Publicacion {
   autor: Autor;
   cantidadMeGusta: number;
   cantidadComentarios: number;
+  cantidadGuardados: number;
+  cantidadCompartidos: number;
   leDiMeGusta: boolean;
+  laGuarde: boolean;
   createdAt: string;
 }
 
@@ -26,7 +29,11 @@ export interface Comentario {
   createdAt: string;
 }
 
-export type OrdenPublicaciones = 'fecha' | 'meGusta';
+export type OrdenPublicaciones =
+  | 'fecha'
+  | 'meGusta'
+  | 'guardados'
+  | 'compartidos';
 
 export interface RespuestaPublicaciones {
   publicaciones: Publicacion[];
@@ -45,4 +52,22 @@ export interface RespuestaComentarios {
 export interface RespuestaMeGusta {
   cantidadMeGusta: number;
   leDiMeGusta: boolean;
+}
+
+export interface RespuestaGuardado {
+  cantidadGuardados: number;
+  laGuarde: boolean;
+}
+
+export interface PublicacionCompartida {
+  fechaCompartida: string;
+  compartidaPor: Autor;
+  publicacion: Publicacion;
+}
+
+export interface RespuestaCompartidas {
+  compartidas: PublicacionCompartida[];
+  total: number;
+  offset: number;
+  limit: number;
 }

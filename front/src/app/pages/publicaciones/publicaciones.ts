@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   OnInit,
+  WritableSignal,
   computed,
   effect,
   inject,
@@ -13,6 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Avatar } from '../../components/avatar/avatar';
 import { PostCard } from '../../components/post-card/post-card';
+import { CompartirModal } from '../../components/compartir-modal/compartir-modal';
 import { ModalService } from '../../services/modal.service';
 import { AuthService, mensajeDeError } from '../../services/auth.service';
 import { PublicacionesService } from '../../services/publicaciones.service';
@@ -22,7 +24,7 @@ const TAMANIO_MAXIMO = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [PostCard, Avatar, ReactiveFormsModule, RouterLink],
+  imports: [PostCard, CompartirModal, Avatar, ReactiveFormsModule, RouterLink],
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.css',
 })
@@ -41,6 +43,8 @@ export class Publicaciones implements OnInit {
   protected errorCarga = signal<string | null>(null);
   protected errorMas = signal<string | null>(null);
   protected enProceso = signal<Set<string>>(new Set());
+  protected guardadoEnProceso = signal<Set<string>>(new Set());
+  protected compartiendo = signal<Publicacion | null>(null);
 
   protected quedanPublicaciones = computed(
     () => this.publicaciones().length < this.total(),
@@ -138,7 +142,7 @@ export class Publicaciones implements OnInit {
 
   alternarMeGusta(post: Publicacion) {
     if (this.enProceso().has(post._id)) return;
-    this.marcarEnProceso(post._id, true);
+    this.marcar(this.enProceso, post._id, true);
 
     const peticion = post.leDiMeGusta
       ? this.publicacionesService.quitarMeGusta(post._id)
@@ -149,13 +153,48 @@ export class Publicaciones implements OnInit {
         this.publicaciones.update((lista) =>
           lista.map((p) => (p._id === post._id ? { ...p, ...res } : p)),
         );
-        this.marcarEnProceso(post._id, false);
+        this.marcar(this.enProceso, post._id, false);
       },
       error: (err: HttpErrorResponse) => {
-        this.marcarEnProceso(post._id, false);
+        this.marcar(this.enProceso, post._id, false);
         this.modal.error('No se pudo actualizar el me gusta', mensajeDeError(err));
       },
     });
+  }
+
+  alternarGuardado(post: Publicacion) {
+    if (this.guardadoEnProceso().has(post._id)) return;
+    this.marcar(this.guardadoEnProceso, post._id, true);
+
+    this.publicacionesService.alternarGuardado(post).subscribe({
+      next: (res) => {
+        this.publicaciones.update((lista) =>
+          lista.map((p) => (p._id === post._id ? { ...p, ...res } : p)),
+        );
+        this.marcar(this.guardadoEnProceso, post._id, false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.marcar(this.guardadoEnProceso, post._id, false);
+        this.modal.error('No se pudo actualizar el guardado', mensajeDeError(err));
+      },
+    });
+  }
+
+  abrirCompartir(post: Publicacion) {
+    this.compartiendo.set(post);
+  }
+
+  sumarCompartido() {
+    const post = this.compartiendo();
+    if (!post) return;
+
+    this.publicaciones.update((lista) =>
+      lista.map((p) =>
+        p._id === post._id
+          ? { ...p, cantidadCompartidos: p.cantidadCompartidos + 1 }
+          : p,
+      ),
+    );
   }
 
   eliminar(post: Publicacion) {
@@ -245,8 +284,12 @@ export class Publicaciones implements OnInit {
     this.cargar();
   }
 
-  private marcarEnProceso(id: string, valor: boolean) {
-    this.enProceso.update((actual) => {
+  private marcar(
+    conjunto: WritableSignal<Set<string>>,
+    id: string,
+    valor: boolean,
+  ) {
+    conjunto.update((actual) => {
       const nuevo = new Set(actual);
       if (valor) nuevo.add(id);
       else nuevo.delete(id);

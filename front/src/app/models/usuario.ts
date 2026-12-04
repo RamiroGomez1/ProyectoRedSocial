@@ -35,3 +35,8 @@ export interface RespuestaPerfil {
   mensaje?: string;
   usuario: Usuario;
 }
+
+export type ResumenUsuario = Pick<
+  Usuario,
+  '_id' | 'nombre' | 'apellido' | 'nombreUsuario' | 'imagenPerfil'
+>;

@@ -16,7 +16,12 @@ export class PostCard {
   comentarios = input<Comentario[] | null>(null);
   puedeEliminar = input(false);
   procesando = input(false);
+  procesandoGuardado = input(false);
+  mostrarGuardar = input(false);
+  mostrarCompartir = input(false);
 
   meGusta = output<Publicacion>();
   eliminar = output<Publicacion>();
+  guardar = output<Publicacion>();
+  compartir = output<Publicacion>();
 }
